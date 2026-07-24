@@ -152,9 +152,34 @@ button.stop{border-color:var(--jade);color:var(--jade)}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--brass);flex:none;animation:p 1.6s ease-in-out infinite}
 @keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- splash screen ---------- */
+#splash{
+  position:fixed;inset:0;z-index:100;
+  display:grid;place-content:center;justify-items:center;gap:14px;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #1b3a36 0%, transparent 60%),
+    var(--ink);
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash svg{width:84px;height:84px}
+#splash .sp-name{font-family:"Amiri",serif;font-weight:700;font-size:38px;color:var(--brass);letter-spacing:.02em}
+#splash .sp-by{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#splash .sp-by b{color:var(--paper);font-weight:500}
 </style>
 </head>
 <body>
+
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
+    <rect width="192" height="192" rx="40" fill="#0d1b1a"/>
+    <circle cx="96" cy="120" r="52" fill="none" stroke="#c9a227" stroke-width="6" stroke-dasharray="163 327" transform="rotate(180 96 120)"/>
+    <circle cx="96" cy="68" r="9" fill="#c9a227"/>
+  </svg>
+  <div class="sp-name">صلاة</div>
+  <div class="sp-by">by <b>Ehab Khatab</b></div>
+</div>
 
 <header>
   <h1>Salah <span>صلاة</span></h1>
@@ -241,6 +266,13 @@ button.stop{border-color:var(--jade);color:var(--jade)}
 </div>
 
 <script>
+/* ============ splash ============ */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+  },1400);
+});
+
 /* ============ config ============ */
 const NAMES=[
  {k:'Fajr',   ar:'الفجر'},
