@@ -138,7 +138,11 @@ button.stop{border-color:var(--jade);color:var(--jade)}
 #ov .tr{font-size:15px;line-height:1.75;color:var(--dim);text-align:center;font-style:italic;max-width:400px;margin:0 auto}
 #ov .dua{border-top:1px solid var(--line);padding-top:22px;text-align:center}
 #ov .dua .ar{font-size:21px;line-height:1.95;display:block;margin-bottom:9px}
+#ov .dua .tr{margin-bottom:9px}
 #ov .dua small{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--dim);letter-spacing:.08em}
+#ov .dua-ctl{display:flex;justify-content:center;gap:8px;margin-top:12px}
+#ov .dua-ctl button{width:auto;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--brass);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#ov .dua-ctl button.on{background:var(--brass);color:var(--ink);border-color:var(--brass)}
 #ov .acts{display:grid;gap:9px;margin-top:6px}
 #ov .breathe{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--jade);text-align:center;min-height:16px}
 
@@ -257,8 +261,13 @@ button.stop{border-color:var(--jade);color:var(--jade)}
   <div class="tr" id="ovTr"></div>
   <div class="breathe" id="ovBr"></div>
   <div class="dua">
-    <span class="ar">رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ ٱلشَّيَـٰطِينِ وَأَعُوذُ بِكَ رَبِّ أَن يَحْضُرُونِ</span>
-    <small>Al-Mu'minun 97–98</small>
+    <span class="ar" id="duaAr"></span>
+    <span class="tr" id="duaTr"></span>
+    <small id="duaSrc"></small>
+    <div class="dua-ctl">
+      <button id="duaPlay">▶ Play du'a</button>
+      <button id="duaNext">Another du'a</button>
+    </div>
   </div>
   <div class="acts">
     <button id="ovPlay">Play recitation</button>
@@ -354,6 +363,34 @@ const AYAT=[
   tr:'The servants of the Most Merciful are those who walk upon the earth in humility.'}
 ];
 const AYAH_URL=n=>`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${n}.mp3`;
+
+/* du'a bank — Qur'anic supplications, chained ayah audio (n: array of global ayah numbers) */
+const DUA=[
+ {ar:'رَبِّ أَعُوذُ بِكَ مِنۡ هَمَزَ ٰ⁠تِ ٱلشَّیَـٰطِینِ وَأَعُوذُ بِكَ رَبِّ أَن یَحۡضُرُونِ',
+  src:"AL-MU'MINUN 97–98", n:[2770,2771],
+  tr:"My Lord, I seek refuge in You from the incitements of the devils, and I seek refuge in You, my Lord, lest they come near me."},
+ {ar:'رَبَّنَاۤ ءَاتِنَا فِی ٱلدُّنۡیَا حَسَنَةࣰ وَفِی ٱلۡـَٔاخِرَةِ حَسَنَةࣰ وَقِنَا عَذَابَ ٱلنَّارِ',
+  src:'AL-BAQARA 201', n:[208],
+  tr:'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.'},
+ {ar:'رَبَّنَا لَا تُزِغۡ قُلُوبَنَا بَعۡدَ إِذۡ هَدَیۡتَنَا وَهَبۡ لَنَا مِن لَّدُنكَ رَحۡمَةًۚ إِنَّكَ أَنتَ ٱلۡوَهَّابُ',
+  src:'AALI IMRAN 8', n:[301],
+  tr:'Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Truly You are the Ever-Giving.'},
+ {ar:'رَبَّنَا ٱغۡفِرۡ لَنَا ذُنُوبَنَا وَإِسۡرَافَنَا فِیۤ أَمۡرِنَا وَثَبِّتۡ أَقۡدَامَنَا وَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَـٰفِرِینَ',
+  src:'AALI IMRAN 147', n:[440],
+  tr:'Our Lord, forgive us our sins and our excess in our affairs, make firm our steps, and grant us victory over the disbelieving people.'},
+ {ar:'رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَ ٰ⁠جِنَا وَذُرِّیَّـٰتِنَا قُرَّةَ أَعۡیُنࣲ وَٱجۡعَلۡنَا لِلۡمُتَّقِینَ إِمَامًا',
+  src:'AL-FURQAN 74', n:[2929],
+  tr:'Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us a model for the righteous.'},
+ {ar:'رَبِّ ٱشۡرَحۡ لِی صَدۡرِی',
+  src:'TA-HA 25', n:[2373],
+  tr:'My Lord, expand for me my chest.'},
+ {ar:'رَبِّ ٱجۡعَلۡنِی مُقِیمَ ٱلصَّلَوٰةِ وَمِن ذُرِّیَّتِیۚ رَبَّنَا وَتَقَبَّلۡ دُعَاۤءِ',
+  src:'IBRAHIM 40', n:[1790],
+  tr:'My Lord, make me an establisher of prayer, and [many] from my descendants. Our Lord, accept my supplication.'},
+ {ar:'رَبَّنَاۤ أَفۡرِغۡ عَلَیۡنَا صَبۡرࣰا وَثَبِّتۡ أَقۡدَامَنَا وَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَـٰفِرِینَ',
+  src:'AL-BAQARA 250', n:[257],
+  tr:'Our Lord, pour upon us patience, make firm our steps, and grant us victory over the disbelieving people.'}
+];
 
 /* ============ state ============ */
 let today={},tomorrowFajr=null,fired={},soundOK=false,coords=null;
@@ -569,6 +606,7 @@ function pickAyah(){
 
 function openHelp(){
   pickAyah();
+  pickDua();
   $('ov').classList.add('show');
   if(navigator.vibrate)navigator.vibrate(80);
   startBreathe();
@@ -579,6 +617,8 @@ function closeHelp(){
   $('ov').classList.remove('show');
   stopBreathe();
   audio.pause();audio.currentTime=0;hide();
+  duaAudio.pause();duaAudio.currentTime=0;
+  if($('duaPlay')){$('duaPlay').textContent="▶ Play du'a";$('duaPlay').classList.remove('on')}
 }
 
 function playAyah(){
@@ -679,6 +719,43 @@ $('vsNext').onclick=()=>{
   pickVerse();
 };
 pickVerse();
+
+/* ============ du'a (in strength overlay) ============ */
+const duaAudio=new Audio(); duaAudio.preload='none';
+let curDua=null,duaSeq=[],duaI=0;
+
+function renderDua(a){
+  curDua=a;
+  $('duaAr').textContent=a.ar;
+  $('duaTr').textContent=a.tr;
+  $('duaSrc').textContent=a.src;
+  $('duaPlay').textContent="▶ Play du'a";
+  $('duaPlay').classList.remove('on');
+}
+function pickDua(){
+  let a; do{a=DUA[Math.floor(Math.random()*DUA.length)]}while(DUA.length>1&&a===curDua);
+  renderDua(a);
+}
+function playDuaSeq(){
+  if(duaI>=duaSeq.length){$('duaPlay').textContent="▶ Play du'a";$('duaPlay').classList.remove('on');return}
+  duaAudio.src=AYAH_URL(duaSeq[duaI]);
+  duaAudio.currentTime=0;
+  duaAudio.play().catch(()=>{});
+}
+duaAudio.addEventListener('ended',()=>{duaI++;playDuaSeq()});
+
+$('duaPlay').onclick=()=>{
+  if(!duaAudio.paused){duaAudio.pause();$('duaPlay').textContent="▶ Play du'a";$('duaPlay').classList.remove('on');return}
+  if(!curDua)return;
+  duaSeq=curDua.n;duaI=0;
+  $('duaPlay').textContent='❚❚ Playing…';$('duaPlay').classList.add('on');
+  playDuaSeq();
+};
+$('duaNext').onclick=()=>{
+  duaAudio.pause();
+  pickDua();
+};
+pickDua();
 
 /* ============ buttons ============ */
 $('bHelp').onclick=openHelp;
